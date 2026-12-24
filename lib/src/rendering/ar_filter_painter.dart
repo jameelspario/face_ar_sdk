@@ -38,20 +38,36 @@ class ArFilterPainter extends CustomPainter {
           break;
         case ArFilterType.skinSmooth:
           _paintSkinSmooth(canvas, face);
+        case ArFilterType.eyeBagRemoval:
+          _paintEyeBagRemoval(canvas, face);
+        case ArFilterType.acneRemoval:
+          _paintAcneRemoval(canvas, face);
         case ArFilterType.lipTint:
           _paintLipTint(canvas, face);
         case ArFilterType.eyeBrighten:
           _paintEyeBrighten(canvas, face);
+        case ArFilterType.blush:
+          _paintBlush(canvas, face);
+        case ArFilterType.makeup:
+          _paintMakeup(canvas, face);
+        case ArFilterType.faceReshape:
+          _paintFaceReshape(canvas, face);
+        case ArFilterType.coloredContacts:
+          _paintColoredContacts(canvas, face);
+        case ArFilterType.hairColor:
+          _paintHairColor(canvas, face);
         case ArFilterType.sunglasses:
           _paintSunglasses(canvas, face);
+        case ArFilterType.virtualGlasses:
+          _paintVirtualGlasses(canvas, face);
         case ArFilterType.catEars:
           _paintCatEars(canvas, face);
         case ArFilterType.crown:
           _paintCrown(canvas, face);
         case ArFilterType.mustache:
           _paintMustache(canvas, face);
-        case ArFilterType.blush:
-          _paintBlush(canvas, face);
+        case ArFilterType.backgroundReplace:
+          _paintBackgroundReplace(canvas, size, face);
         case ArFilterType.neonMesh:
           _paintNeonMesh(canvas, face);
         case ArFilterType.networkAsset:
@@ -418,6 +434,204 @@ class ArFilterPainter extends CustomPainter {
     }
 
     canvas.restore();
+  }
+
+  void _paintEyeBagRemoval(Canvas canvas, DetectedFace face) {
+    final leftEye = face.landmarks[ArFaceLandmarkType.leftEye];
+    final rightEye = face.landmarks[ArFaceLandmarkType.rightEye];
+    if (leftEye == null || rightEye == null) return;
+
+    final pLeft = mapper.mapFacePoint(leftEye);
+    final pRight = mapper.mapFacePoint(rightEye);
+    final eyeDist = (pRight - pLeft).distance;
+
+    for (final eye in [pLeft, pRight]) {
+      final center = Offset(eye.dx, eye.dy + eyeDist * 0.14);
+      final rect = Rect.fromCenter(
+        center: center,
+        width: eyeDist * 0.34,
+        height: eyeDist * 0.16,
+      );
+      final paint = Paint()
+        ..shader = RadialGradient(
+          colors: [
+            filter.primaryColor.withValues(alpha: filter.opacity),
+            filter.primaryColor.withValues(alpha: 0.0),
+          ],
+        ).createShader(rect)
+        ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 8);
+      canvas.drawOval(rect, paint);
+    }
+  }
+
+  void _paintAcneRemoval(Canvas canvas, DetectedFace face) {
+    final rect = mapper.mapRect(face.boundingBox);
+    final zones = [
+      Offset(rect.center.dx, rect.top + rect.height * 0.25),
+      Offset(rect.left + rect.width * 0.28, rect.top + rect.height * 0.58),
+      Offset(rect.right - rect.width * 0.28, rect.top + rect.height * 0.58),
+    ];
+    for (final zone in zones) {
+      final zoneRect = Rect.fromCircle(center: zone, radius: rect.width * 0.18);
+      final paint = Paint()
+        ..shader = RadialGradient(
+          colors: [
+            filter.primaryColor.withValues(alpha: filter.opacity),
+            filter.primaryColor.withValues(alpha: 0.0),
+          ],
+        ).createShader(zoneRect)
+        ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 14);
+      canvas.drawCircle(zone, rect.width * 0.18, paint);
+    }
+  }
+
+  void _paintMakeup(Canvas canvas, DetectedFace face) {
+    _paintSkinSmooth(canvas, face);
+    _paintBlush(canvas, face);
+    _paintLipTint(canvas, face);
+  }
+
+  void _paintFaceReshape(Canvas canvas, DetectedFace face) {
+    final rect = mapper.mapRect(face.boundingBox);
+    for (final side in [-1.0, 1.0]) {
+      final center = Offset(
+        rect.center.dx + side * rect.width * 0.44,
+        rect.top + rect.height * 0.65,
+      );
+      final contourRect = Rect.fromCenter(
+        center: center,
+        width: rect.width * 0.22,
+        height: rect.height * 0.42,
+      );
+      final paint = Paint()
+        ..shader = RadialGradient(
+          colors: [
+            filter.primaryColor.withValues(alpha: filter.opacity),
+            filter.primaryColor.withValues(alpha: 0.0),
+          ],
+        ).createShader(contourRect)
+        ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 12);
+      canvas.drawOval(contourRect, paint);
+    }
+  }
+
+  void _paintColoredContacts(Canvas canvas, DetectedFace face) {
+    final leftEye = face.landmarks[ArFaceLandmarkType.leftEye];
+    final rightEye = face.landmarks[ArFaceLandmarkType.rightEye];
+    if (leftEye == null || rightEye == null) return;
+
+    final pLeft = mapper.mapFacePoint(leftEye);
+    final pRight = mapper.mapFacePoint(rightEye);
+    final irisRadius = (pRight - pLeft).distance * 0.11;
+
+    for (final center in [pLeft, pRight]) {
+      final paint = Paint()
+        ..shader = RadialGradient(
+          colors: [
+            Colors.black.withValues(alpha: 0.65),
+            filter.primaryColor.withValues(alpha: filter.opacity),
+            filter.primaryColor.withValues(alpha: 0.0),
+          ],
+          stops: const [0.22, 0.72, 1.0],
+        ).createShader(Rect.fromCircle(center: center, radius: irisRadius));
+      canvas.drawCircle(center, irisRadius, paint);
+    }
+  }
+
+  void _paintHairColor(Canvas canvas, DetectedFace face) {
+    final rect = mapper.mapRect(face.boundingBox);
+    final hairRect = Rect.fromCenter(
+      center: Offset(rect.center.dx, rect.top - rect.height * 0.02),
+      width: rect.width * 1.18,
+      height: rect.height * 0.55,
+    );
+    final paint = Paint()
+      ..shader = RadialGradient(
+        colors: [
+          filter.primaryColor.withValues(alpha: filter.opacity),
+          filter.primaryColor.withValues(alpha: 0.0),
+        ],
+      ).createShader(hairRect)
+      ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 18);
+    canvas.drawOval(hairRect, paint);
+  }
+
+  void _paintVirtualGlasses(Canvas canvas, DetectedFace face) {
+    final leftEye = face.landmarks[ArFaceLandmarkType.leftEye];
+    final rightEye = face.landmarks[ArFaceLandmarkType.rightEye];
+    if (leftEye == null || rightEye == null) return;
+
+    final pLeft = mapper.mapFacePoint(leftEye);
+    final pRight = mapper.mapFacePoint(rightEye);
+    final eyeCenter =
+        Offset((pLeft.dx + pRight.dx) / 2, (pLeft.dy + pRight.dy) / 2);
+    final eyeDist = (pRight - pLeft).distance;
+    final angle = math.atan2(pRight.dy - pLeft.dy, pRight.dx - pLeft.dx);
+
+    canvas.save();
+    canvas.translate(eyeCenter.dx, eyeCenter.dy);
+    canvas.rotate(angle);
+
+    final lensWidth = eyeDist * 0.58 * filter.scale;
+    final lensHeight = lensWidth * 0.68;
+    final halfGap = eyeDist * 0.5;
+
+    final glassTint = Paint()
+      ..color = filter.secondaryColor.withValues(alpha: 0.16)
+      ..style = PaintingStyle.fill;
+    final framePaint = Paint()
+      ..color = filter.primaryColor
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = math.max(2.5, eyeDist * 0.04);
+
+    final leftRect = RRect.fromRectAndRadius(
+      Rect.fromCenter(
+          center: Offset(-halfGap, 0), width: lensWidth, height: lensHeight),
+      Radius.circular(lensHeight * 0.22),
+    );
+    final rightRect = RRect.fromRectAndRadius(
+      Rect.fromCenter(
+          center: Offset(halfGap, 0), width: lensWidth, height: lensHeight),
+      Radius.circular(lensHeight * 0.22),
+    );
+
+    canvas.drawRRect(leftRect, glassTint);
+    canvas.drawRRect(rightRect, glassTint);
+    canvas.drawRRect(leftRect, framePaint);
+    canvas.drawRRect(rightRect, framePaint);
+    canvas.drawLine(
+      Offset(-halfGap + lensWidth / 2, -lensHeight * 0.12),
+      Offset(halfGap - lensWidth / 2, -lensHeight * 0.12),
+      framePaint,
+    );
+
+    canvas.restore();
+  }
+
+  void _paintBackgroundReplace(Canvas canvas, Size size, DetectedFace face) {
+    final rect = mapper.mapRect(face.boundingBox);
+    final personOval = Rect.fromCenter(
+      center: Offset(rect.center.dx, rect.center.dy + rect.height * 0.35),
+      width: rect.width * 1.45,
+      height: rect.height * 2.2,
+    );
+
+    final bgPath = Path()
+      ..addRect(Offset.zero & size)
+      ..addOval(personOval)
+      ..fillType = PathFillType.evenOdd;
+
+    final bgPaint = Paint()
+      ..shader = LinearGradient(
+        begin: Alignment.topLeft,
+        end: Alignment.bottomRight,
+        colors: [
+          filter.primaryColor.withValues(alpha: filter.opacity),
+          filter.secondaryColor.withValues(alpha: filter.opacity),
+        ],
+      ).createShader(Offset.zero & size);
+
+    canvas.drawPath(bgPath, bgPaint);
   }
 
   @override

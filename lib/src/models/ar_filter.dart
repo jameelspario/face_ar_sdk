@@ -27,17 +27,26 @@ enum ArAnchorType {
 /// Built-in AR filter types.
 enum ArFilterType {
   none,
-  // Beauty
+  // Beauty & Retouching
   skinSmooth,
+  eyeBagRemoval,
+  acneRemoval,
   lipTint,
   eyeBrighten,
   blush,
+  makeup,
+  // Reshaping & Hair & Contacts
+  faceReshape,
+  coloredContacts,
+  hairColor,
   // Accessories & Masks
   sunglasses,
+  virtualGlasses,
   catEars,
   crown,
   mustache,
-  // Effects
+  // Effects & Background
+  backgroundReplace,
   neonMesh,
   // Network PNG / SVG asset
   networkAsset,
@@ -106,14 +115,47 @@ class ArFilter {
       type: ArFilterType.none,
       category: ArFilterCategory.beauty,
     ),
-    // --- Beauty ---
+    // --- Beauty & Retouching ---
     ArFilter(
       id: 'skin_smooth',
-      name: 'Smooth',
+      name: 'Skin Smooth',
       type: ArFilterType.skinSmooth,
       category: ArFilterCategory.beauty,
       primaryColor: Color(0xFFFFE0BD),
-      opacity: 0.22,
+      opacity: 0.24,
+    ),
+    ArFilter(
+      id: 'eye_bag_removal',
+      name: 'Eye Bag Fix',
+      type: ArFilterType.eyeBagRemoval,
+      category: ArFilterCategory.beauty,
+      primaryColor: Color(0xFFFFF3E0),
+      opacity: 0.34,
+    ),
+    ArFilter(
+      id: 'acne_removal',
+      name: 'Acne Clear',
+      type: ArFilterType.acneRemoval,
+      category: ArFilterCategory.beauty,
+      primaryColor: Color(0xFFFFE5CC),
+      opacity: 0.26,
+    ),
+    ArFilter(
+      id: 'makeup_glam',
+      name: 'Full Makeup',
+      type: ArFilterType.makeup,
+      category: ArFilterCategory.beauty,
+      primaryColor: Color(0xFFD81B60),
+      secondaryColor: Color(0xFFFF80AB),
+      opacity: 0.45,
+    ),
+    ArFilter(
+      id: 'face_reshape',
+      name: 'Face Slim',
+      type: ArFilterType.faceReshape,
+      category: ArFilterCategory.beauty,
+      primaryColor: Color(0xFF3E2723),
+      opacity: 0.18,
     ),
     ArFilter(
       id: 'lip_tint',
@@ -139,6 +181,22 @@ class ArFilter {
       primaryColor: Color(0xFFFFFFFF),
       opacity: 0.28,
     ),
+    ArFilter(
+      id: 'colored_contacts',
+      name: 'Contacts',
+      type: ArFilterType.coloredContacts,
+      category: ArFilterCategory.beauty,
+      primaryColor: Color(0xFF00BFA5),
+      opacity: 0.55,
+    ),
+    ArFilter(
+      id: 'hair_color',
+      name: 'Hair Color',
+      type: ArFilterType.hairColor,
+      category: ArFilterCategory.beauty,
+      primaryColor: Color(0xFF8E24AA),
+      opacity: 0.35,
+    ),
     // --- Accessories (including pro SVG props from CDN) ---
     ArFilter(
       id: 'pro_sunglasses',
@@ -159,6 +217,14 @@ class ArFilter {
       scale: 1.15,
       svgUrl:
           'https://cdn.jsdelivr.net/gh/twitter/twemoji@14.0.2/assets/svg/1f451.svg',
+    ),
+    ArFilter(
+      id: 'virtual_glasses',
+      name: 'Glasses',
+      type: ArFilterType.virtualGlasses,
+      category: ArFilterCategory.accessories,
+      primaryColor: Color(0xFF263238),
+      secondaryColor: Color(0xFFB0BEC5),
     ),
     ArFilter(
       id: 'sunglasses',
@@ -196,6 +262,15 @@ class ArFilter {
           'https://cdn.jsdelivr.net/gh/twitter/twemoji@14.0.2/assets/svg/1f389.svg',
     ),
     // --- Effects ---
+    ArFilter(
+      id: 'background_replace',
+      name: 'BG Replace',
+      type: ArFilterType.backgroundReplace,
+      category: ArFilterCategory.effects,
+      primaryColor: Color(0xFF1A237E),
+      secondaryColor: Color(0xFF00B0FF),
+      opacity: 0.85,
+    ),
     ArFilter(
       id: 'neon_mesh',
       name: 'Neon Mesh',
