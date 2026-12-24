@@ -1,0 +1,20 @@
+name: face_ar_sdk
+description: A modular, configurable, MVVM-based Face AR SDK for Flutter with real-time facial landmark detection and extensible AR filters.
+version: 0.1.0
+publish_to: 'none'
+
+environment:
+  sdk: ^3.10.7
+  flutter: ">=3.24.0"
+
+dependencies:
+  flutter:
+    sdk: flutter
+  camera: ^0.11.0+2
+  flutter_svg: ^2.0.10+1
+  google_mlkit_face_detection: ^0.13.1
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0
