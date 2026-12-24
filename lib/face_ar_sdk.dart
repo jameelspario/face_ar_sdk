@@ -7,6 +7,7 @@ export 'src/services/camera_service.dart';
 export 'src/services/face_detector_service.dart';
 export 'src/services/flutter_camera_service.dart';
 export 'src/services/mlkit_face_detector_service.dart';
+export 'src/services/tflite_face_detector_service.dart';
 export 'src/utils/coordinate_mapper.dart';
 export 'src/viewmodels/face_ar_viewmodel.dart';
 export 'src/views/face_ar_view.dart';

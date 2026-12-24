@@ -11,7 +11,7 @@ import '../services/ar_asset_loader.dart';
 import '../services/camera_service.dart';
 import '../services/face_detector_service.dart';
 import '../services/flutter_camera_service.dart';
-import '../services/mlkit_face_detector_service.dart';
+import '../services/tflite_face_detector_service.dart';
 
 /// Lifecycle status of the Face AR session.
 enum FaceArStatus {
@@ -30,8 +30,7 @@ class FaceArViewModel extends ChangeNotifier {
   }) : _config = config ?? const FaceArConfig(),
        _cameraService = cameraService ?? FlutterCameraService(),
        _faceDetectorService =
-           faceDetectorService ??
-           MlKitFaceDetectorService(config: config ?? const FaceArConfig()) {
+           faceDetectorService ?? TfliteFaceDetectorService() {
     _showDebugOverlay = _config.showDebugOverlay;
   }
 
