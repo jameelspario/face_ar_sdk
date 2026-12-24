@@ -71,6 +71,7 @@ class ArFilterPainter extends CustomPainter {
         case ArFilterType.neonMesh:
           _paintNeonMesh(canvas, face);
         case ArFilterType.networkAsset:
+        case ArFilterType.asset:
           _paintNetworkAsset(canvas, face);
         case ArFilterType.custom:
           filter.customPainter?.call(canvas, size, face, mapper);

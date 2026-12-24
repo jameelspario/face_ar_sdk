@@ -63,13 +63,27 @@ class FaceArViewModel extends ChangeNotifier {
   CameraLensDirection get lensDirection => _cameraService.lensDirection;
   int get sensorOrientation => _cameraService.sensorOrientation;
 
-  ui.Image? get activeImage => _activeFilter.imageUrl != null
-      ? _assetLoader.getCachedImage(_activeFilter.imageUrl!)
-      : null;
+  ui.Image? get activeImage {
+    if (_activeFilter.imageUrl != null) {
+      return _assetLoader.getCachedImage(_activeFilter.imageUrl!);
+    }
+    final path = _activeFilter.assetPath;
+    if (path != null && !path.toLowerCase().endsWith('.svg')) {
+      return _assetLoader.getCachedImage(path);
+    }
+    return null;
+  }
 
-  PictureInfo? get activeSvg => _activeFilter.svgUrl != null
-      ? _assetLoader.getCachedSvg(_activeFilter.svgUrl!)
-      : null;
+  PictureInfo? get activeSvg {
+    if (_activeFilter.svgUrl != null) {
+      return _assetLoader.getCachedSvg(_activeFilter.svgUrl!);
+    }
+    final path = _activeFilter.assetPath;
+    if (path != null && path.toLowerCase().endsWith('.svg')) {
+      return _assetLoader.getCachedSvg(path);
+    }
+    return null;
+  }
 
   /// Initializes the face detector, camera, and starts the frame stream.
   Future<void> initialize() async {
@@ -113,6 +127,15 @@ class FaceArViewModel extends ChangeNotifier {
     }
     if (filter.svgUrl != null) {
       await _assetLoader.loadSvg(filter.svgUrl!);
+      if (!_isDisposed && _activeFilter == filter) _safeNotify();
+    }
+    final assetPath = filter.assetPath;
+    if (assetPath != null) {
+      if (assetPath.toLowerCase().endsWith('.svg')) {
+        await _assetLoader.loadAssetSvg(assetPath);
+      } else {
+        await _assetLoader.loadAssetImage(assetPath);
+      }
       if (!_isDisposed && _activeFilter == filter) _safeNotify();
     }
   }

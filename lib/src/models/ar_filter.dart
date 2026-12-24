@@ -50,6 +50,8 @@ enum ArFilterType {
   neonMesh,
   // Network PNG / SVG asset
   networkAsset,
+  // Local bundled PNG / SVG asset
+  asset,
   // Custom
   custom,
 }
@@ -76,6 +78,7 @@ class ArFilter {
     this.opacity = 0.75,
     this.imageUrl,
     this.svgUrl,
+    this.assetPath,
     this.customPainter,
   }) : assert(type != ArFilterType.custom || customPainter != null,
             'customPainter must be provided when type is ArFilterType.custom');
@@ -96,9 +99,13 @@ class ArFilter {
   /// Optional remote SVG URL for crisp vector props.
   final String? svgUrl;
 
+  /// Optional local Flutter asset path (PNG/WebP/SVG) declared in `pubspec.yaml`.
+  final String? assetPath;
+
   final ArCustomFilterPainter? customPainter;
 
-  bool get hasNetworkAsset => imageUrl != null || svgUrl != null;
+  bool get hasNetworkAsset =>
+      imageUrl != null || svgUrl != null || assetPath != null;
 
   /// Returns presets grouped by [category].
   static List<ArFilter> byCategory(ArFilterCategory category) {

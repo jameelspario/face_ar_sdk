@@ -2,6 +2,7 @@ import 'dart:io';
 import 'dart:ui' as ui;
 
 import 'package:flutter/foundation.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 
 /// Downloads and caches remote PNG/WebP (`ui.Image`) and SVG (`PictureInfo`) assets.
@@ -30,6 +31,45 @@ class ArAssetLoader {
       return null;
     } finally {
       _inFlight.remove(url);
+    }
+  }
+
+  Future<ui.Image?> loadAssetImage(String assetPath) async {
+    if (_imageCache.containsKey(assetPath)) return _imageCache[assetPath];
+    if (_inFlight.contains(assetPath)) return null;
+    _inFlight.add(assetPath);
+
+    try {
+      final data = await rootBundle.load(assetPath);
+      final codec = await ui.instantiateImageCodec(data.buffer.asUint8List());
+      final frame = await codec.getNextFrame();
+      _imageCache[assetPath] = frame.image;
+      return frame.image;
+    } catch (e) {
+      debugPrint('ArAssetLoader.loadAssetImage error ($assetPath): $e');
+      return null;
+    } finally {
+      _inFlight.remove(assetPath);
+    }
+  }
+
+  Future<PictureInfo?> loadAssetSvg(String assetPath) async {
+    if (_svgCache.containsKey(assetPath)) return _svgCache[assetPath];
+    if (_inFlight.contains(assetPath)) return null;
+    _inFlight.add(assetPath);
+
+    try {
+      final pictureInfo = await vg.loadPicture(
+        SvgAssetLoader(assetPath),
+        null,
+      );
+      _svgCache[assetPath] = pictureInfo;
+      return pictureInfo;
+    } catch (e) {
+      debugPrint('ArAssetLoader.loadAssetSvg error ($assetPath): $e');
+      return null;
+    } finally {
+      _inFlight.remove(assetPath);
     }
   }
 
