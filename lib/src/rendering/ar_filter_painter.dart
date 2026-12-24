@@ -320,6 +320,26 @@ class ArFilterPainter extends CustomPainter {
   }
 
   void _paintLipTint(Canvas canvas, DetectedFace face) {
+    final upperTop = face.contours[ArFaceContourType.upperLipTop];
+    final upperBottom = face.contours[ArFaceContourType.upperLipBottom];
+    final lowerTop = face.contours[ArFaceContourType.lowerLipTop];
+    final lowerBottom = face.contours[ArFaceContourType.lowerLipBottom];
+
+    final paint = Paint()
+      ..color = filter.primaryColor.withValues(alpha: filter.opacity)
+      ..style = PaintingStyle.fill;
+
+    if (upperTop != null &&
+        upperBottom != null &&
+        lowerTop != null &&
+        lowerBottom != null &&
+        upperTop.isNotEmpty &&
+        lowerTop.isNotEmpty) {
+      canvas.drawPath(_closedBandPath(upperTop, upperBottom), paint);
+      canvas.drawPath(_closedBandPath(lowerTop, lowerBottom), paint);
+      return;
+    }
+
     final leftMouth = face.landmarks[ArFaceLandmarkType.leftMouth];
     final rightMouth = face.landmarks[ArFaceLandmarkType.rightMouth];
     final bottomMouth = face.landmarks[ArFaceLandmarkType.bottomMouth];
@@ -328,22 +348,57 @@ class ArFilterPainter extends CustomPainter {
     final pLeft = mapper.mapFacePoint(leftMouth);
     final pRight = mapper.mapFacePoint(rightMouth);
     final pBottom = mapper.mapFacePoint(bottomMouth);
-    final center = Offset((pLeft.dx + pRight.dx) / 2, (pLeft.dy + pBottom.dy) / 2);
-    final width = (pRight - pLeft).distance * 1.05;
-    final height = (pBottom.dy - center.dy).abs() * 1.8 + 8;
+    final mouthWidth = (pRight - pLeft).distance;
+    final centerX = (pLeft.dx + pRight.dx) / 2;
+    final centerY = (pLeft.dy + pRight.dy) / 2;
+    final lipHeight = math.max(mouthWidth * 0.24, (pBottom.dy - centerY).abs());
 
-    final paint = Paint()
-      ..shader = RadialGradient(
-        colors: [
-          filter.primaryColor.withValues(alpha: filter.opacity),
-          filter.primaryColor.withValues(alpha: 0.0),
-        ],
-      ).createShader(Rect.fromCenter(center: center, width: width, height: height));
+    // Draw cupid's bow upper lip + fuller lower lip
+    final lipPath = Path()
+      ..moveTo(pLeft.dx, pLeft.dy)
+      ..quadraticBezierTo(
+        centerX - mouthWidth * 0.16,
+        centerY - lipHeight * 0.75,
+        centerX,
+        centerY - lipHeight * 0.45,
+      )
+      ..quadraticBezierTo(
+        centerX + mouthWidth * 0.16,
+        centerY - lipHeight * 0.75,
+        pRight.dx,
+        pRight.dy,
+      )
+      ..quadraticBezierTo(
+        centerX + mouthWidth * 0.22,
+        centerY + lipHeight * 0.95,
+        centerX,
+        centerY + lipHeight * 1.05,
+      )
+      ..quadraticBezierTo(
+        centerX - mouthWidth * 0.22,
+        centerY + lipHeight * 0.95,
+        pLeft.dx,
+        pLeft.dy,
+      )
+      ..close();
 
-    canvas.drawOval(
-      Rect.fromCenter(center: center, width: width, height: height),
-      paint,
-    );
+    canvas.drawPath(lipPath, paint);
+  }
+
+  Path _closedBandPath(List<FacePoint> top, List<FacePoint> bottom) {
+    final path = Path();
+    final first = mapper.mapFacePoint(top.first);
+    path.moveTo(first.dx, first.dy);
+    for (var i = 1; i < top.length; i++) {
+      final p = mapper.mapFacePoint(top[i]);
+      path.lineTo(p.dx, p.dy);
+    }
+    for (var i = bottom.length - 1; i >= 0; i--) {
+      final p = mapper.mapFacePoint(bottom[i]);
+      path.lineTo(p.dx, p.dy);
+    }
+    path.close();
+    return path;
   }
 
   void _paintEyeBrighten(Canvas canvas, DetectedFace face) {
