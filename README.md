@@ -122,3 +122,58 @@ final haloFilter = ArFilter(
   },
 );
 ```
+
+### 4. Using with LiveKit (`livekit_client`)
+
+Because `camera` and `flutter_webrtc` cannot open the hardware camera simultaneously on mobile, pass a custom `CameraService` backed by LiveKit into `FaceArViewModel`:
+
+```dart
+class LiveKitCameraService implements CameraService {
+  LiveKitCameraService(this.videoTrack);
+
+  final LocalVideoTrack videoTrack;
+
+  @override
+  bool get isInitialized => true;
+
+  @override
+  CameraLensDirection get lensDirection => CameraLensDirection.front;
+
+  @override
+  int get sensorOrientation => 270;
+
+  @override
+  double get aspectRatio => 3 / 4;
+
+  @override
+  Future<void> initialize({
+    required CameraLensDirection lensDirection,
+    required ResolutionPreset preset,
+  }) async {}
+
+  @override
+  Future<void> startImageStream(CameraFrameCallback onFrame) async {
+    // Forward frames from your native/WebRTC capturer if running local detection.
+  }
+
+  @override
+  Future<void> stopImageStream() async {}
+
+  @override
+  Future<void> switchCamera(ResolutionPreset preset) async {}
+
+  @override
+  Widget buildPreview() => VideoTrackRenderer(videoTrack);
+
+  @override
+  Future<void> dispose() async {}
+}
+
+// Usage:
+final viewModel = FaceArViewModel(
+  cameraService: LiveKitCameraService(localVideoTrack),
+);
+```
+
+> **Note**: `ArFilterPainter` draws on Flutter's `CustomPaint` canvas for local preview. To publish AR-filtered video to remote LiveKit participants, composite the overlay at the native `VideoProcessor` / `RTCVideoSource` level or use a screen-share/capture track.
+
